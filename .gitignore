@@ -1,0 +1,6 @@
+# gen_server.js が NeoForge の installer を動かす作業用のフォルダ（版ごとにでき、100MB を超えることがある）
+neoforge_work*/
+# NeoForge の installer が書く記録
+installer.jar.log
+# node の部品の置き場（このリポジトリでは入れない）
+node_modules/

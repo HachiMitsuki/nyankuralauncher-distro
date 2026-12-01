@@ -1,0 +1,28 @@
+{
+    "version": "1.0.0",
+    "rss": "",
+    "discord": {
+        "clientId": "",
+        "smallImageText": "NyankuraLauncher",
+        "smallImageKey": ""
+    },
+    "servers": [
+        {
+            "id": "nyankura-main",
+            "name": "にゃんクラ鯖（準備中）",
+            "description": "サーバーの住所と MOD はまだ決まっていません",
+            "icon": "",
+            "version": "0.0.1",
+            "address": "nyankura.invalid:25565",
+            "minecraftVersion": "1.21.1",
+            "discord": {
+                "shortId": "にゃんクラ",
+                "largeImageText": "にゃんクラ",
+                "largeImageKey": "nyankura-main"
+            },
+            "mainServer": true,
+            "autoconnect": false,
+            "modules": []
+        }
+    ]
+}
