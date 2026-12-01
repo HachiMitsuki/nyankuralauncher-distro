@@ -3,7 +3,7 @@
 //   - 1リリース(tag=mods-host)に全 self-host MOD をアセットとしてぶら下げる
 //   - distribution.json は各アセットの browser_download_url を参照する
 const cp = require('child_process')
-const OWNER = 'HachiMitsuki', REPO = 'hachicrauncher-distro', TAG = 'mods-host', UA = 'HachiCrauncher'
+const OWNER = 'HachiMitsuki', REPO = 'nyankuralauncher-distro', TAG = 'mods-host', UA = 'NyankuraLauncher'
 const API = `https://api.github.com/repos/${OWNER}/${REPO}`
 const UP  = `https://uploads.github.com/repos/${OWNER}/${REPO}`
 

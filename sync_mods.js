@@ -1,23 +1,40 @@
 // sync_mods.js — instance の mods/ フォルダに distribution.json の MOD を一致させて push
 //
 // 使い方:  node sync_mods.js
-//   1. CurseForge の "test server" インスタンスの mods フォルダで MOD を足す/消す/差し替える
-//      (C:\Users\mitsu\curseforge\minecraft\Instances\test server\mods)
+//   1. CurseForge のインスタンス（server.config.js の CURSEFORGE_INSTANCE）の mods フォルダで MOD を足す/消す/差し替える
 //   2. このスクリプトを実行 → 差分を検出して distribution.json を更新し、git push
-//   3. プレイヤーは HachiCrauncher を再起動するだけで新しい構成に同期される
+//   3. プレイヤーは NyankuraLauncher を再起動するだけで新しい構成に同期される
 //
 // 振り分け: CurseForge アプリ管理のMOD = 公式CDN(またはModrinth)参照 / 手動追加MOD = 自前ホスト(repo/mods/)
 // NeoForge ローダ(ForgeHosted)や lib は触らない。MOD(Type.File)だけ同期する。
+// 設定（名乗り・配る場所・Minecraft の版・サーバーの ID・インスタンスのフォルダ）は server.config.js から読む。
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), cp = require('child_process')
-const { uploadAsset } = require('./gh_assets')   // 手動MODは GitHub Release assets にホスト
+const CFG = require('./server.config.js')
 const md5 = b => crypto.createHash('md5').update(b).digest('hex')
-const UA = 'HachiCrauncher'
-const INST = 'C:/Users/mitsu/curseforge/minecraft/Instances/test server'
+const UA = CFG.UA
+const INST = CFG.CURSEFORGE_INSTANCE
 const DISTRO = path.resolve(__dirname)
 const REPO = path.join(DISTRO, 'repo')
-const PAGES = 'https://hachimitsuki.github.io/hachicrauncher-distro/repo'
-const MC = '1.21.1'
-const SID = 'hachi-neoforge-1.21.1'
+const PAGES = CFG.PAGES
+const MC = CFG.MC_VER
+const SID = CFG.SERVER_ID
+
+// まだ決まっていない値があるときは、ファイルを読む前に止まる
+{
+    const missing = [
+        ['CURSEFORGE_INSTANCE', 'CurseForge のインスタンスのフォルダ（中に mods/ と minecraftinstance.json がある所）', "'C:/Users/（自分の名前）/curseforge/minecraft/Instances/にゃんクラ'"],
+        ['MC_VER', 'Minecraft の版', "'1.21.1'"]
+    ].filter(([key]) => !String(CFG[key] || '').trim())
+    if (missing.length) {
+        console.error('server.config.js に、まだ決まっていない値があります。次の項目を書いてから、もう一度実行してください。')
+        for (const [key, what, example] of missing) console.error(`  - ${key}: ${what}。例 ${key}: ${example},`)
+        console.error(`  書く場所: ${path.join(__dirname, 'server.config.js')}`)
+        console.error('何も読んでいません・何も書いていません。')
+        process.exit(1)
+    }
+}
+
+const { uploadAsset } = require('./gh_assets')   // 手動MODは GitHub Release assets にホスト
 const SLUG = { 'Entity Culling': 'entityculling', 'EntityCulling': 'entityculling' }  // CF再配布不可→Modrinth slug
 
 async function dl(u){ const r = await fetch(u,{headers:{'User-Agent':UA}}); if(!r.ok) throw new Error('DL '+r.status+' '+u); return Buffer.from(await r.arrayBuffer()) }
@@ -45,6 +62,7 @@ async function main(){
     const nonFile = srv.modules.filter(m=>m.type!=='File')         // ForgeHosted(loader)等は温存
     const allFile = srv.modules.filter(m=>m.type==='File')
     const isRP  = m => (m.artifact.path||'').startsWith('resourcepacks/')
+    // 共有ファイルの名前 hachicrauncher-shared-options.txt と hachicrauncher-shared-config.zip は、ランチャーが探す決まった名前なので変えない
     const isOpt = m => (m.artifact.path||'') === 'hachicrauncher-shared-options.txt'
     const existing = {}; for(const m of allFile) if((m.artifact.path||'').startsWith('mods/')) existing[m.artifact.path.replace('mods/','')] = m
 
@@ -136,6 +154,6 @@ async function main(){
     cp.execSync('git add -A', { cwd: DISTRO })
     cp.execSync(`git commit -m "sync m+${added}/~${changed}/-${removed} rp+${rpAdded}/~${rpChanged}/-${rpRemoved} opt:${optChanged} cfg:${cfgChanged} v${srv.version}"`, { cwd: DISTRO, stdio: 'inherit' })
     cp.execSync('git push origin main', { cwd: DISTRO, stdio: 'inherit' })
-    console.log('✅ pushed. プレイヤーは HachiCrauncher 再起動で同期される。')
+    console.log('✅ pushed. プレイヤーは NyankuraLauncher 再起動で同期される。')
 }
 main().catch(e => { console.error('FATAL', e); process.exit(1) })
